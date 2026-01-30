@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentación de Test Cases</title>
+    <!-- Fuentes modernas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Librería jsPDF desde CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --radius: 8px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            color: var(--gray-800);
+            line-height: 1.5;
+            padding: 40px 20px;
+        }
+
+        .app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--gray-800);
+            color: white;
+            padding: 24px 32px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        header p {
+            font-size: 0.875rem;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .content {
+            padding: 32px;
+        }
+
+        section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--gray-100);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Grid de Información General */
+        .general-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .general-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--gray-700);
+        }
+
+        input, select, textarea {
+            padding: 10px 12px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Sección de Pasos */
+        .step-card {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .step-number {
+            background: var(--primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: bold;
+        }
+
+        .remove-step {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .step-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        /* Botones */
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-add {
+            background: white;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            width: 100%;
+        }
+
+        .btn-add:hover {
+            background: var(--gray-50);
+        }
+
+        .btn-export {
+            background: var(--primary);
+            border: 1px solid var(--primary);
+            color: white;
+            flex-grow: 1;
+        }
+
+        .btn-export:hover {
+            background: var(--primary-hover);
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .pass-fail-select {
+            font-weight: 600;
+        }
+        
+        .pass-fail-select[data-status="Pass"] { color: var(--success); }
+        .pass-fail-select[data-status="Fail"] { color: var(--danger); }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>Generador de casos de prueba</h1>
+            <p>ʕ•ᴥ•ʔ</p>
+        </header>
+
+        <div class="content">
+            <!-- SECCIÓN 1: Información General -->
+            <section id="section-general">
+                <h2 class="section-title">Información General</h2>
+                <div class="general-info-grid">
+                    <div class="form-group">
+                        <label>Test Case ID</label>
+                        <input type="text" id="tc-id" placeholder="TC-001">
+                    </div>
+                    <div class="form-group">
+                        <label>Requirement ID</label>
+                        <input type="text" id="req-id" placeholder="REQ-101">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Sistema / Proyecto</label>
+                        <input type="text" id="system" placeholder="Nombre del sistema">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Funcionalidad / Módulo</label>
+                        <input type="text" id="module" placeholder="Ej: Gestión de Usuarios">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Objetivo de la Prueba</label>
+                        <textarea id="objective" rows="2" placeholder="Describa el propósito de este caso"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="test-date">
+                    </div>
+                    <div class="form-group">
+                        <label>Versión / Release</label>
+                        <input type="text" id="release" placeholder="v1.0.4">
+                    </div>
+                    <div class="form-group">
+                        <label>Estado</label>
+                        <select id="status">
+                            <option value="Draft">Draft</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Approved">Approved</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ambiente</label>
+                        <select id="environment">
+                            <option value="Dev">Development</option>
+                            <option value="QA">QA / Testing</option>
+                            <option value="Prod">Production</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Prueba</label>
+                        <select id="test-type">
+                            <option value="Unit">Unit</option>
+                            <option value="Integration">Integration</option>
+                            <option value="System">System</option>
+                            <option value="Acceptance">Acceptance</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Probado por</label>
+                        <input type="text" id="tester" placeholder="Nombre del tester">
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 2: Pasos del Test Case -->
+            <section id="section-steps">
+                <h2 class="section-title">Pasos de la Prueba</h2>
+                <div id="steps-list">
+                    <!-- Los pasos se inyectarán aquí dinámicamente -->
+                </div>
+                <button type="button" class="btn-add" id="add-step-btn">
+                    + Agregar nuevo paso
+                </button>
+            </section>
+
+            <!-- SECCIÓN 3: Acciones de Exportación -->
+            <div class="actions">
+                <button type="button" class="btn-export" id="export-pdf-btn">
+                    Descargar Test Case en PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * LÓGICA DE LA APLICACIÓN
+         * Entorno: Académico / Profesional
+         */
+
+        const stepsListContainer = document.getElementById('steps-list');
+        const addStepBtn = document.getElementById('add-step-btn');
+        const exportPdfBtn = document.getElementById('export-pdf-btn');
+
+        // Estado inicial de la aplicación
+        let testSteps = [];
+
+        /**
+         * Inicialización
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            // Establecer fecha de hoy por defecto
+            document.getElementById('test-date').valueAsDate = new Date();
+            // Agregar el primer paso automáticamente
+            addStep();
+        });
+
+        /**
+         * Función para crear un nuevo paso en el DOM y en el arreglo
+         */
+        function addStep() {
+            const stepId = Date.now(); // ID único temporal
+            const stepNumber = testSteps.length + 1;
+
+            const stepData = {
+                id: stepId,
+                description: '',
+                pathAction: '',
+                testData: '',
+                expected: '',
+                actual: '',
+                status: 'None',
+                comments: ''
+            };
+
+            testSteps.push(stepData);
+            renderSteps();
+        }
+
+        /**
+         * Eliminar un paso específico
+         */
+        function removeStep(id) {
+            testSteps = testSteps.filter(step => step.id !== id);
+            renderSteps();
+        }
+
+        /**
+         * Sincronizar los valores de los inputs con el arreglo global
+         */
+        function updateStepData(id, field, value) {
+            const step = testSteps.find(s => s.id === id);
+            if (step) {
+                step[field] = value;
+            }
+        }
+
+        /**
+         * Renderiza la lista de pasos basándose en el arreglo global
+         */
+        function renderSteps() {
+            stepsListContainer.innerHTML = '';
+            
+            testSteps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'step-card';
+                
+                stepElement.innerHTML = `
+                    <div class="step-header">
+                        <div class="step-number">${index + 1}</div>
+                        ${testSteps.length > 1 ? `<button class="remove-step" onclick="removeStep(${step.id})">Eliminar paso</button>` : ''}
+                    </div>
+                    <div class="step-grid">
+                        <div class="form-group full-width">
+                            <label>Descripción del Paso</label>
+                            <input type="text" value="${step.description}" 
+                                oninput="updateStepData(${step.id}, 'description', this.value)" 
+                                placeholder="¿Qué se va a probar?">
+                        </div>
+                        <div class="form-group">
+                            <label>Ruta / Acción</label>
+                            <input type="text" value="${step.pathAction}" 
+                                oninput="updateStepData(${step.id}, 'pathAction', this.value)" 
+                                placeholder="Ej: Menú > Configuración">
+                        </div>
+                        <div class="form-group">
+                            <label>Datos de Prueba</label>
+                            <input type="text" value="${step.testData}" 
+                                oninput="updateStepData(${step.id}, 'testData', this.value)" 
+                                placeholder="Ej: usuario_qa / pass123">
+                        </div>
+                        <div class="form-group">
+                            <label>Resultado Esperado</label>
+                            <textarea rows="2" oninput="updateStepData(${step.id}, 'expected', this.value)" 
+                                placeholder="Comportamiento esperado">${step.expected}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Resultado Actual</label>
+                            <textarea rows="2" oninput="updateStepData(${step.id}, 'actual', this.value)" 
+                                placeholder="Lo que sucedió realmente">${step.actual}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Estado del Paso</label>
+                            <select class="pass-fail-select" data-status="${step.status}" 
+                                onchange="this.dataset.status=this.value; updateStepData(${step.id}, 'status', this.value)">
+                                <option value="None" ${step.status === 'None' ? 'selected' : ''}>Pendiente</option>
+                                <option value="Pass" ${step.status === 'Pass' ? 'selected' : ''}>Pass</option>
+                                <option value="Fail" ${step.status === 'Fail' ? 'selected' : ''}>Fail</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Comentarios</label>
+                            <input type="text" value="${step.comments}" 
+                                oninput="updateStepData(${step.id}, 'comments', this.value)" 
+                                placeholder="Notas adicionales">
+                        </div>
+                    </div>
+                `;
+                stepsListContainer.appendChild(stepElement);
+            });
+        }
+
+        /**
+         * Generación de PDF profesional con jsPDF
+         */
+        async function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Datos generales
+            const tcId = document.getElementById('tc-id').value || 'N/A';
+            const reqId = document.getElementById('req-id').value || 'N/A';
+            const system = document.getElementById('system').value || 'N/A';
+            const module = document.getElementById('module').value || 'N/A';
+            const objective = document.getElementById('objective').value || 'N/A';
+            const date = document.getElementById('test-date').value || 'N/A';
+            const release = document.getElementById('release').value || 'N/A';
+            const status = document.getElementById('status').value;
+            const env = document.getElementById('environment').value;
+            const type = document.getElementById('test-type').value;
+            const tester = document.getElementById('tester').value || 'N/A';
+
+            // Estilos del Título
+            doc.setFontSize(20);
+            doc.setTextColor(33, 33, 33);
+            doc.text("Test Case Report", 14, 20);
+            
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Generado por CaseMey - ${new Date().toLocaleString()}`, 14, 28);
+            
+            // Tabla de Info General
+            doc.autoTable({
+                startY: 35,
+                head: [['Campo', 'Información']],
+                body: [
+                    ['Test Case ID', tcId],
+                    ['Requirement ID', reqId],
+                    ['Sistema', system],
+                    ['Módulo', module],
+                    ['Objetivo', objective],
+                    ['Fecha', date],
+                    ['Release', release],
+                    ['Estado', status],
+                    ['Ambiente', env],
+                    ['Tipo', type],
+                    ['Tester', tester]
+                ],
+                theme: 'grid',
+                headStyles: { fillGray: [40, 40, 40] },
+                columnStyles: { 0: { fontStyle: 'bold', width: 40 } }
+            });
+
+            // Tabla de Pasos
+            const stepsTableBody = testSteps.map((s, i) => [
+                i + 1,
+                s.description,
+                s.pathAction,
+                s.testData,
+                s.expected,
+                s.actual,
+                s.status,
+                s.comments
+            ]);
+
+            doc.text("Procedimiento y Resultados", 14, doc.lastAutoTable.finalY + 15);
+
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 20,
+                head: [['#', 'Descripción', 'Ruta/Acción', 'Datos', 'Esperado', 'Actual', 'Status', 'Notas']],
+                body: stepsTableBody,
+                theme: 'striped',
+                headStyles: { fillColor: [37, 99, 235] },
+                styles: { fontSize: 8 },
+                columnStyles: {
+                    6: { fontStyle: 'bold' }
+                },
+                didParseCell: function(data) {
+                    if (data.column.index === 6 && data.cell.section === 'body') {
+                        if (data.cell.raw === 'Pass') data.cell.styles.textColor = [16, 185, 129];
+                        if (data.cell.raw === 'Fail') data.cell.styles.textColor = [239, 68, 68];
+                    }
+                }
+            });
+
+            // Descargar
+            doc.save(`TestCase_${tcId}_${new Date().getTime()}.pdf`);
+        }
+
+        // Event Listeners
+        addStepBtn.addEventListener('click', addStep);
+        exportPdfBtn.addEventListener('click', generatePDF);
+
+    </script>
+</body>
+</html>
